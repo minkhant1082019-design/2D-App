@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D စာရင်းမှတ်တမ်း</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 12px; background: #f2f4f8; color: #1f2937; }
+    .container { max-width: 600px; margin: 0 auto; }
+    h2 { text-align: center; margin: 8px 0 14px; font-size: 20px; color: #111827; }
+    .err-box {
+      display: none; background: #fef2f2; border: 1px solid #ef4444; color: #991b1b;
+      padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; word-break: break-word;
+    }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #111827; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    input[type="text"], input[type="number"], select.person-select {
+      width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid #d1d5db;
+      border-radius: 8px; margin-bottom: 12px; outline: none; background: #fff; color: #111827;
+    }
+    input:focus, select.person-select:focus { border-color: #2563eb; }
+    .days-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .day-btn {
+      padding: 9px 4px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; color: #334155;
+    }
+    .day-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .sessions-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .session-btn {
+      padding: 9px 6px; border: 1px solid #93c5fd; border-radius: 8px; background: #eff6ff;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; color: #1e40af;
+    }
+    .session-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mode-btn {
+      padding: 10px 6px; border: 1px solid #d1d5db; border-radius: 8px; background: #f9fafb;
+      font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; color: #1f2937;
+    }
+    .mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .preview {
+      background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 8px;
+      padding: 10px; font-size: 13px; margin-bottom: 12px; color: #1e3a8a; line-height: 1.5;
+    }
+    .btn-submit {
+      width: 100%; padding: 12px; background: #16a34a; color: #fff; border: none;
+      border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-win {
+      width: 100%; padding: 11px; background: #d97706; color: #fff; border: none;
+      border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .win-result {
+      margin-top: 12px; background: #fffbeb; border: 1px solid #fcd34d;
+      border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.6;
+    }
+    .win-item {
+      padding: 6px 0; border-bottom: 1px dashed #fde68a;
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .win-item:last-child { border-bottom: none; }
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 700; font-size: 15px;
+    }
+    .btn-clear {
+      padding: 6px 10px; background: #ef4444; color: #fff; border: none;
+      border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .grid-board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    }
+    .cell {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;
+      padding: 6px 4px; text-align: center;
+    }
+    .cell.has-amt { background: #fef3c7; border-color: #f59e0b; }
+    .cell.high-amt { background: #fee2e2; border-color: #ef4444; }
+    .cell.win-cell { background: #dcfce7; border: 2px solid #16a34a; }
+    .cell-num { font-weight: 700; font-size: 14px; color: #111827; }
+    .cell-amt { font-size: 11px; color: #4b5563; margin-top: 2px; word-break: break-all; }
+    .customer-box {
+      border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px;
+      margin-bottom: 8px; background: #f9fafb;
+    }
+    .customer-box:last-child { margin-bottom: 0; }
+    .customer-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 4px;
+    }
+    .customer-win {
+      font-size: 13px; font-weight: 700; color: #b45309; margin-bottom: 4px;
+    }
+    .customer-detail { font-size: 12px; color: #4b5563; line-height: 1.5; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .del-entry {
+      background: #fee2e2; color: #ef4444; border: none; border-radius: 6px;
+      font-weight: bold; cursor: pointer; padding: 6px 10px;
+    }
+    .day-dl-grid {
+      display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .btn-day-dl {
+      width: 100%; padding: 11px; background: #0f172a; color: #fff; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
+      padding-left: 14px;
+    }
+    .btn-person-del {
+      width: 100%; padding: 10px; background: #dc2626; color: #fff; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-copy {
+      width: 100%; padding: 10px; background: #2563eb; color: #fff; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px;
+    }
+    .section-divider {
+      border-top: 1px dashed #cbd5e1; margin: 12px 0; padding-top: 12px;
+    }
+    textarea.backup-area {
+      width: 100%; min-height: 160px; padding: 10px; font-size: 12px; border: 1px solid #d1d5db;
+      border-radius: 8px; background: #f8fafc; color: #1f2937; font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+<div id="appLockOverlay" style="position:fixed;inset:0;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;">
+  <div style="background:#1e293b;padding:22px;border-radius:14px;width:100%;max-width:360px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.4);">
+    <h3 style="margin:0 0 8px;font-size:19px;">2D App Lock</h3>
+    <p style="margin:0 0 14px;font-size:13px;color:#cbd5e1;">ကိုယ်တိုင်ပေးသည့် Code ထည့်မှ ဖွင့်ရပါမည်</p>
+    <input id="appLockInput" type="password" placeholder="Code ရိုက်ထည့်ပါ" style="width:100%;padding:11px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;margin-bottom:10px;outline:none;box-sizing:border-box;" />
+    <button id="appLockBtn" type="button" style="width:100%;padding:12px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">ဖွင့်မည်</button>
+    <div id="appLockErr" style="color:#fca5a5;font-size:13px;margin-top:10px;min-height:18px;"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ACCESS_CODE = "Mk141196$";
+  var STORAGE_KEY = "mk_2d_unlocked_code_v1";
+
+  var overlay = document.getElementById("appLockOverlay");
+  var input = document.getElementById("appLockInput");
+  var btn = document.getElementById("appLockBtn");
+  var err = document.getElementById("appLockErr");
+
+  function unlock() {
+    overlay.style.display = "none";
+  }
+
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === ACCESS_CODE) {
+      unlock();
+      return;
+    }
+  } catch (e) {}
+
+  btn.onclick = function () {
+    if ((input.value || "").trim() === ACCESS_CODE) {
+      try { localStorage.setItem(STORAGE_KEY, ACCESS_CODE); } catch (e) {}
+      err.textContent = "";
+      unlock();
+    } else {
+      err.textContent = "Code မှားနေပါသည်။";
+    }
+  };
+})();
+</script>
+
+<div class="container">
+  <h2>2D စာရင်းသွင်း တွက်စက် (<span id="activeTitleLabel">Monday • 9:30</span>)</h2>
+  <div class="err-box" id="errBox"></div>
+
+  <div class="days-bar" id="daysBar">
+    <button type="button" class="day-btn active" data-day="Mon">Mon</button>
+    <button type="button" class="day-btn" data-day="Tue">Tue</button>
+    <button type="button" class="day-btn" data-day="Wed">Wed</button>
+    <button type="button" class="day-btn" data-day="Thu">Thu</button>
+    <button type="button" class="day-btn" data-day="Fri">Fri</button>
+  </div>
+
+  <div class="sessions-bar" id="sessionsBar">
+    <button type="button" class="session-btn active" data-session="0930">9:30</button>
+    <button type="button" class="session-btn" data-session="1201">12:01</button>
+    <button type="button" class="session-btn" data-session="1630">ညနေ 4:30</button>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>အမည် (ရွေးချယ်ရန်)</label>
+        <input type="text" id="customerInput" placeholder="ဥပမာ - ကိုအောင်" />
+      </div>
+      <div>
+        <label>၁ ကွက် ငွေပမာဏ</label>
+        <input type="number" id="amountInput" placeholder="ဥပမာ - 500" inputmode="numeric" />
+      </div>
+    </div>
+
+    <label>ဂဏန်းရိုက်ထည့်ပါ</label>
+    <input type="text" id="digitsInput" placeholder="ဥပမာ - 6 (ပတ်/ထိပ်နောက်) / 9 (ဘရိတ်) / အပူးဆို ဗလာထားရ" inputmode="numeric" />
+
+    <label>ကစားနည်း ရွေးပါ</label>
+    <div class="modes" id="modesBar">
+      <button type="button" class="mode-btn active" data-mode="straight">ဒဲ့</button>
+      <button type="button" class="mode-btn" data-mode="reverse">R</button>
+      <button type="button" class="mode-btn" data-mode="round">ပတ် (၁၉ ကွက်)</button>
+      <button type="button" class="mode-btn" data-mode="kway">အခွေ (အပူးမပါ)</button>
+      <button type="button" class="mode-btn" data-mode="kway_apu">အခွေ + အပူး</button>
+      <button type="button" class="mode-btn" data-mode="head">ထိပ် (Head)</button>
+      <button type="button" class="mode-btn" data-mode="tail">နောက်/ပိတ် (Tail)</button>
+      <button type="button" class="mode-btn" data-mode="head_tail">ထိပ်နောက် (၂၀ ကွက်)</button>
+      <button type="button" class="mode-btn" data-mode="power">ပါဝါ (Power)</button>
+      <button type="button" class="mode-btn" data-mode="apu">အပူး (၁၀ ကွက်)</button>
+      <button type="button" class="mode-btn" data-mode="break">ဘရိတ် (Break)</button>
+    </div>
+
+    <div class="preview" id="previewBox">
+      ထွက်လာမည့် ကွက်ရေ: <b>0 ကွက်</b> | စုစုပေါင်း: <b>0 ကျပ်</b>
+    </div>
+
+    <button type="button" class="btn-submit" id="submitBtn">စာရင်းသွင်းမည်</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ပေါက်ဂဏန်း စစ်ဆေးရန်</div>
+    <div class="row">
+      <div>
+        <label>ထွက်သည့် ပေါက်ဂဏန်း</label>
+        <input type="text" id="winNumInput" maxlength="2" placeholder="ဥပမာ - 25" inputmode="numeric" />
+      </div>
+      <div>
+        <label>အလျော်အဆ (ဥပမာ - 80)</label>
+        <input type="number" id="multiplierInput" value="80" inputmode="numeric" />
+      </div>
+    </div>
+    <button type="button" class="btn-win" id="checkWinBtn">ပေါက်သူစာရင်း တွက်မည်</button>
+    <div id="winResultBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="summary-bar">
+      <span>စုစုပေါင်းထိုးငွေ: <span id="grandTotal" style="color:#16a34a;">0</span> ကျပ်</span>
+      <button type="button" class="btn-clear" id="clearSlotBtn">ဒီအချိန်စာရင်းဖျက်မည်</button>
+    </div>
+    <div class="grid-board" id="boardGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">လူအလိုက် ထိုးငွေ နှင့် ပေါက်ငွေစာရင်း</div>
+    <div id="customerSummaryList"><div style="font-size:13px; color:#6b7280;">စာရင်းမရှိသေးပါ</div></div>
+  </div>
+
+  <div class="card">
+    <label style="margin-bottom:8px;">ထည့်သွင်းထားသည့် အသေးစိတ်စာရင်းများ</label>
+    <div id="historyList"><div style="font-size:13px; color:#6b7280;">စာရင်းမရှိသေးပါ</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">လူအမည် စီမံရန်</div>
+    <label>လူအမည် ရွေးပါ</label>
+    <select class="person-select" id="personSelect">
+      <option value="">-- စာရင်းထဲမှ လူအမည်ရွေးပါ --</option>
+    </select>
+
+    <button type="button" class="btn-copy" id="copyPreviewBtn">အောက်ပါစာသား Copy ကူးမည်</button>
+    <button type="button" class="btn-person-del" id="deletePersonBtn">🗑 ရွေးထားသူအမည် စာရင်းထဲမှ ဖျက်မည်</button>
+
+    <div class="section-divider">
+      <div class="card-title">Mon–Fri တစ်ရက်စာ (၃ ချိန်စာ) အလိုက် Download သိမ်းရန်</div>
+      <div class="day-dl-grid" id="dayDownloadButtons">
+        <button type="button" class="btn-day-dl" data-dl-day="Mon">⬇ Monday (3 ချိန်စာ) Download (.txt)</button>
+        <button type="button" class="btn-day-dl" data-dl-day="Tue">⬇ Tuesday (3 ချိန်စာ) Download (.txt)</button>
+        <button type="button" class="btn-day-dl" data-dl-day="Wed">⬇ Wednesday (3 ချိန်စာ) Download (.txt)</button>
+        <button type="button" class="btn-day-dl" data-dl-day="Thu">⬇ Thursday (3 ချိန်စာ) Download (.txt)</button>
+        <button type="button" class="btn-day-dl" data-dl-day="Fri">⬇ Friday (3 ချိန်စာ) Download (.txt)</button>
+      </div>
+    </div>
+
+    <textarea class="backup-area" id="reportPreviewArea" readonly></textarea>
+  </div>
+</div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var eb = document.getElementById("errBox");
+  if (eb) {
+    eb.style.display = "block";
+    eb.innerHTML = "Error: " + msg + " (Line: " + line + ")";
+  }
+};
+
+(function() {
+  var dayNamesFull = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
+  var sessionNames = { "0930": "9:30", "1201": "12:01", "1630": "ညနေ 4:30" };
+  var allDays = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+  var allSessions = ["0930", "1201", "1630"];
+
+  function makeEmptySlot() {
+    return { entries: [], winNum: "", mult: 80 };
+  }
+
+  function makeDaySessions() {
+    return {
+      "0930": makeEmptySlot(),
+      "1201": makeEmptySlot(),
+      "1630": makeEmptySlot()
+    };
+  }
+
+  var selectedDay = "Mon";
+  var selectedSession = "0930";
+  var selectedMode = "straight";
+  var selectedPerson = "";
+  var hiddenPeople = [];
+  var previewDayKey = "Mon";
+  var memoryStore = "";
+
+  var storeData = {
+    Mon: makeDaySessions(),
+    Tue: makeDaySessions(),
+    Wed: makeDaySessions(),
+    Thu: makeDaySessions(),
+    Fri: makeDaySessions()
+  };
+
+  try {
+    var rawSaved = window.localStorage ? window.localStorage.getItem("2d_weekly_all3_v1") : null;
+    if (rawSaved) memoryStore = rawSaved;
+  } catch (e) {}
+
+  if (memoryStore) {
+    try {
+      var parsed = JSON.parse(memoryStore);
+      if (parsed) {
+        if (parsed._hiddenPeople && Array.isArray(parsed._hiddenPeople)) {
+          hiddenPeople = parsed._hiddenPeople;
+        }
+        for (var d = 0; d < allDays.length; d++) {
+          var dk = allDays[d];
+          if (parsed[dk]) {
+            if (parsed[dk]["0930"] || parsed[dk]["1201"] || parsed[dk]["1630"]) {
+              for (var s = 0; s < allSessions.length; s++) {
+                var sk = allSessions[s];
+                if (parsed[dk][sk]) {
+                  storeData[dk][sk] = {
+                    entries: parsed[dk][sk].entries || [],
+                    winNum: parsed[dk][sk].winNum || "",
+                    mult: parsed[dk][sk].mult || 80
+                  };
+                }
+              }
+            } else if (parsed[dk].entries) {
+              storeData[dk]["0930"] = {
+                entries: parsed[dk].entries || [],
+                winNum: parsed[dk].winNum || "",
+                mult: parsed[dk].mult || 80
+              };
+            }
+          }
+        }
+      }
+    } catch (e2) {}
+  }
+
+  var powerPairs = { "0": "5", "5": "0", "1": "6", "6": "1", "2": "7", "7": "2", "3": "8", "8": "3", "4": "9", "9": "4" };
+
+  function getActiveSlot() {
+    return storeData[selectedDay][selectedSession];
+  }
+
+  function getSlotLabel(dayKey, sessKey) {
+    var dk = dayKey || selectedDay;
+    var sk = sessKey || selectedSession;
+    return (dayNamesFull[dk] || dk) + " • " + (sessionNames[sk] || sk);
+  }
+
+  function updateHeaderAndBars() {
+    document.getElementById("activeTitleLabel").textContent = getSlotLabel();
+
+    var dayBtns = document.querySelectorAll("#daysBar .day-btn");
+    for (var i = 0; i < dayBtns.length; i++) {
+      dayBtns[i].className = "day-btn" + (dayBtns[i].getAttribute("data-day") === selectedDay ? " active" : "");
+    }
+
+    var sBtns = document.querySelectorAll("#sessionsBar .session-btn");
+    for (var j = 0; j < sBtns.length; j++) {
+      sBtns[j].className = "session-btn" + (sBtns[j].getAttribute("data-session") === selectedSession ? " active" : "");
+    }
+
+    var slot = getActiveSlot();
+    document.getElementById("winNumInput").value = slot.winNum || "";
+    document.getElementById("multiplierInput").value = slot.mult || 80;
+  }
+
+  function setActiveDay(dayKey) {
+    selectedDay = dayKey;
+    previewDayKey = dayKey;
+    updateHeaderAndBars();
+    renderAll();
+  }
+
+  function setActiveSession(sessKey) {
+    selectedSession = sessKey;
+    updateHeaderAndBars();
+    renderAll();
+  }
+
+  function setActiveMode(mode) {
+    selectedMode = mode;
+    var modeBtns = document.querySelectorAll("#modesBar .mode-btn");
+    for (var i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].className = "mode-btn" + (modeBtns[i].getAttribute("data-mode") === mode ? " active" : "");
+    }
+    updatePreview();
+  }
+
+  function getCombos(rawDigits, mode) {
+    var clean = String(rawDigits || "").replace(/[^0-9]/g, "");
+
+    if (mode === "apu") {
+      return ["00", "11", "22", "33", "44", "55", "66", "77", "88", "99"];
+    }
+
+    if (mode === "power") {
+      var allPower = ["05", "50", "16", "61", "27", "72", "38", "83", "49", "94"];
+      if (!clean) return allPower;
+      var pUnique = [];
+      for (var p = 0; p < clean.length; p++) {
+        if (pUnique.indexOf(clean[p]) === -1) pUnique.push(clean[p]);
+      }
+      var pRes = [];
+      for (var u = 0; u < pUnique.length; u++) {
+        var d1 = pUnique[u];
+        var d2 = powerPairs[d1];
+        var c1 = d1 + d2;
+        var c2 = d2 + d1;
+        if (pRes.indexOf(c1) === -1) pRes.push(c1);
+        if (pRes.indexOf(c2) === -1) pRes.push(c2);
+      }
+      return pRes;
+    }
+
+    if (!clean) return [];
+
+    if (mode === "break") {
+      var bUnique = [];
+      for (var bIdx = 0; bIdx < clean.length; bIdx++) {
+        if (bUnique.indexOf(clean[bIdx]) === -1) bUnique.push(clean[bIdx]);
+      }
+      var bRes = [];
+      for (var bi = 0; bi < bUnique.length; bi++) {
+        var targetBreak = Number(bUnique[bi]);
+        for (var n1 = 0; n1 <= 9; n1++) {
+          for (var n2 = 0; n2 <= 9; n2++) {
+            if ((n1 + n2) % 10 === targetBreak) {
+              var pairStr = String(n1) + String(n2);
+              if (bRes.indexOf(pairStr) === -1) bRes.push(pairStr);
+            }
+          }
+        }
+      }
+      return bRes;
+    }
+
+    if (mode === "straight") {
+      return clean.length === 2 ? [clean] : [];
+    }
+
+    if (mode === "reverse") {
+      if (clean.length === 2) {
+        var rev = clean.charAt(1) + clean.charAt(0);
+        return clean === rev ? [clean] : [clean, rev];
+      }
+      return [];
+    }
+
+    var uniqueDigits = [];
+    for (var k = 0; k < clean.length; k++) {
+      if (uniqueDigits.indexOf(clean.charAt(k)) === -1) {
+        uniqueDigits.push(clean.charAt(k));
+      }
+    }
+
+    var results = [];
+    function addItem(numStr, allowDup) {
+      if (allowDup || results.indexOf(numStr) === -1) {
+        results.push(numStr);
+      }
+    }
+
+    if (mode === "round") {
+      for (var r = 0; r < uniqueDigits.length; r++) {
+        var rd = uniqueDigits[r];
+        for (var rh = 0; rh <= 9; rh++) addItem(rd + String(rh), false);
+        for (var rt = 0; rt <= 9; rt++) addItem(String(rt) + rd, false);
+      }
+      results.sort();
+      return results;
+    }
+
+    if (mode === "kway" || mode === "kway_apu") {
+      for (var i = 0; i < uniqueDigits.length; i++) {
+        for (var j = 0; j < uniqueDigits.length; j++) {
+          if (i !== j) addItem(uniqueDigits[i] + uniqueDigits[j], false);
+        }
+      }
+      if (mode === "kway_apu") {
+        for (var d = 0; d < uniqueDigits.length; d++) {
+          addItem(uniqueDigits[d] + uniqueDigits[d], false);
+        }
+      }
+      results.sort();
+      return results;
+    }
+
+    if (mode === "head") {
+      for (var h = 0; h < uniqueDigits.length; h++) {
+        for (var n = 0; n <= 9; n++) addItem(uniqueDigits[h] + String(n), false);
+      }
+      results.sort();
+      return results;
+    }
+
+    if (mode === "tail") {
+      for (var t = 0; t < uniqueDigits.length; t++) {
+        for (var m = 0; m <= 9; m++) addItem(String(m) + uniqueDigits[t], false);
+      }
+      results.sort();
+      return results;
+    }
+
+    if (mode === "head_tail") {
+      for (var ht = 0; ht < uniqueDigits.length; ht++) {
+        var hd = uniqueDigits[ht];
+        for (var a = 0; a <= 9; a++) addItem(hd + String(a), true);
+        for (var b = 0; b <= 9; b++) addItem(String(b) + hd, true);
+      }
+      return results;
+    }
+
+    return [];
+  }
+
+  function updatePreview() {
+    var raw = document.getElementById("digitsInput").value;
+    var amt = Number(document.getElementById("amountInput").value) || 0;
+    var combos = getCombos(raw, selectedMode);
+    var total = combos.length * amt;
+    var listText = combos.length > 0 ? "<br><small>(" + combos.join(", ") + ")</small>" : "";
+    document.getElementById("previewBox").innerHTML =
+      "ထွက်လာမည့် ကွက်ရေ: <b>" + combos.length + " ကွက်</b> | စုစုပေါင်း: <b>" + total.toLocaleString() + " ကျပ်</b>" + listText;
+  }
+
+  function addEntry() {
+    var customer = document.getElementById("customerInput").value.replace(/^\s+|\s+$/g, "") || "အမည်မသိ";
+    var raw = document.getElementById("digitsInput").value.replace(/^\s+|\s+$/g, "");
+    var amt = Number(document.getElementById("amountInput").value);
+    var combos = getCombos(raw, selectedMode);
+
+    if (combos.length === 0) {
+      alert("ဂဏန်း မှန်ကန်စွာ ရိုက်ထည့်ပါ");
+      return;
+    }
+    if (!amt || amt <= 0) {
+      alert("ငွေပမာဏ ရိုက်ထည့်ပါ");
+      return;
+    }
+
+    var hIdx = hiddenPeople.indexOf(customer);
+    if (hIdx !== -1) {
+      hiddenPeople.splice(hIdx, 1);
+    }
+
+    var modeNames = {
+      straight: "ဒဲ့", reverse: "R", round: "ပတ်", kway: "အခွေ", kway_apu: "အခွေ+အပူး",
+      head: "ထိပ်", tail: "နောက်", head_tail: "ထိပ်နောက်", power: "ပါဝါ", apu: "အပူး", break: "ဘရိတ်"
+    };
+
+    var slot = getActiveSlot();
+    var typedWin = document.getElementById("winNumInput").value.replace(/[^0-9]/g, "");
+    var lockedWin = (typedWin.length === 2) ? typedWin : (slot.winNum || "");
+    var lockedMult = Number(document.getElementById("multiplierInput").value) || Number(slot.mult) || 80;
+
+    slot.entries.unshift({
+      id: new Date().getTime(),
+      customer: customer,
+      raw: raw || "၁၀ ကွက်",
+      modeName: modeNames[selectedMode],
+      combos: combos,
+      amountPerCombo: amt,
+      total: combos.length * amt,
+      lockedWinNum: lockedWin,
+      lockedMult: lockedMult
+    });
+
+    selectedPerson = customer;
+    previewDayKey = selectedDay;
+    saveAndRender();
+    document.getElementById("digitsInput").value = "";
+    updatePreview();
+  }
+
+  function calcEntryLockedPayout(entry) {
+    var wNum = entry.lockedWinNum || "";
+    var mult = Number(entry.lockedMult) || 80;
+    if (!wNum || wNum.length !== 2) return 0;
+
+    var matchCount = 0;
+    for (var c = 0; c < entry.combos.length; c++) {
+      if (entry.combos[c] === wNum) matchCount++;
+    }
+    return matchCount > 0 ? (entry.amountPerCombo * mult * matchCount) : 0;
+  }
+
+  function getAllPeopleNames() {
+    var names = [];
+    for (var d = 0; d < allDays.length; d++) {
+      var dk = allDays[d];
+      for (var s = 0; s < allSessions.length; s++) {
+        var sk = allSessions[s];
+        var entries = (storeData[dk][sk] && storeData[dk][sk].entries) || [];
+        for (var i = 0; i < entries.length; i++) {
+          var nm = entries[i].customer;
+          if (nm && hiddenPeople.indexOf(nm) === -1 && names.indexOf(nm) === -1) {
+            names.push(nm);
+          }
+        }
+      }
+    }
+    return names;
+  }
+
+  function refreshPersonDropdownAndButtons() {
+    var sel = document.getElementById("personSelect");
+    var delBtn = document.getElementById("deletePersonBtn");
+    if (!sel) return;
+
+    var people = getAllPeopleNames();
+    if (selectedPerson && people.indexOf(selectedPerson) === -1) {
+      selectedPerson = people.length > 0 ? people[0] : "";
+    }
+    if (!selectedPerson && people.length > 0) {
+      selectedPerson = people[0];
+    }
+
+    var opts = '<option value="">-- စာရင်းထဲမှ လူအမည်ရွေးပါ --</option>';
+    for (var i = 0; i < people.length; i++) {
+      var p = people[i];
+      var isSel = (p === selectedPerson) ? ' selected="selected"' : "";
+      opts += '<option value="' + escapeHtml(p) + '"' + isSel + '>' + escapeHtml(p) + '</option>';
+    }
+    sel.innerHTML = opts;
+
+    if (delBtn) {
+      delBtn.textContent = selectedPerson
+        ? ("🗑 \"" + selectedPerson + "\" အမည် စာရင်းထဲမှ ဖျက်မည်")
+        : "🗑 ရွေးထားသူအမည် စာရင်းထဲမှ ဖျက်မည်";
+    }
+  }
+
+  function deleteSelectedPerson() {
+    if (!selectedPerson) {
+      alert("ဖျက်လိုသော လူအမည်ကို ရွေးချယ်ပါ");
+      return;
+    }
+    var target = selectedPerson;
+    if (!confirm("\"" + target + "\" အမည်နှင့် Mon–Fri ၃ ချိန်လုံးထဲက သူ့စာရင်းများကို ဖျက်ပစ်မှာ သေချာပါသလား?")) {
+      return;
+    }
+
+    for (var d = 0; d < allDays.length; d++) {
+      var dk = allDays[d];
+      for (var s = 0; s < allSessions.length; s++) {
+        var sk = allSessions[s];
+        var slot = storeData[dk][sk];
+        if (slot && slot.entries) {
+          var kept = [];
+          for (var i = 0; i < slot.entries.length; i++) {
+            if (slot.entries[i].customer !== target) {
+              kept.push(slot.entries[i]);
+            }
+          }
+          slot.entries = kept;
+        }
+      }
+    }
+
+    if (hiddenPeople.indexOf(target) === -1) {
+      hiddenPeople.push(target);
+    }
+
+    selectedPerson = "";
+    saveAndRender();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderWinBox() {
+    var slot = getActiveSlot();
+    var rawWin = slot.winNum || "";
+    var mult = Number(slot.mult) || 80;
+    var box = document.getElementById("winResultBox");
+
+    if (!rawWin || rawWin.length !== 2) {
+      box.innerHTML = "";
+      return;
+    }
+
+    var winners = [];
+    var totalPayout = 0;
+
+    for (var i = 0; i < slot.entries.length; i++) {
+      var e = slot.entries[i];
+      var matchCount = 0;
+      for (var c = 0; c < e.combos.length; c++) {
+        if (e.combos[c] === rawWin) matchCount++;
+      }
+      if (matchCount > 0) {
+        var payout = e.amountPerCombo * mult * matchCount;
+        totalPayout += payout;
+        winners.push({
+          customer: e.customer, raw: e.raw, modeName: e.modeName,
+          betAmt: e.amountPerCombo, matchCount: matchCount, payout: payout
+        });
+      }
+    }
+
+    if (winners.length === 0) {
+      box.innerHTML = '<div class="win-result">' + getSlotLabel() + ' ပေါက်ဂဏန်း <b>' + rawWin + '</b> အတွက် ပေါက်သူမရှိပါ။</div>';
+      return;
+    }
+
+    var rowsHtml = "";
+    for (var w = 0; w < winners.length; w++) {
+      var item = winners[w];
+      var extraNote = item.matchCount > 1 ? " (" + item.matchCount + " ကွက်ထပ်)" : "";
+      rowsHtml += '<div class="win-item">' +
+        '<div><b>' + item.customer + '</b> (' + item.raw + ' / ' + item.modeName + ')' + extraNote + '<br>' +
+        '<span style="color:#6b7280; font-size:12px;">ကွက်ထိုးငွေ: ' + item.betAmt.toLocaleString() + ' × ' + mult + ' ဆ</span></div>' +
+        '<div style="color:#15803d; font-weight:700;">' + item.payout.toLocaleString() + ' ကျပ်</div>' +
+      '</div>';
+    }
+
+    box.innerHTML = '<div class="win-result">' +
+      '<div style="margin-bottom:6px;">' + getSlotLabel() + ' ပေါက်ဂဏန်း: <b>' + rawWin + '</b> | ပေါက်သူ: <b>' + winners.length + ' ဦး</b><br>' +
+      'လျော်ရမည့် စုစုပေါင်းငွေ: <b style="color:#b45309; font-size:15px;">' + totalPayout.toLocaleString() + ' ကျပ်</b></div>' +
+      rowsHtml + '</div>';
+  }
+
+  function checkWinners(silent) {
+    var rawWin = document.getElementById("winNumInput").value.replace(/[^0-9]/g, "");
+    var mult = Number(document.getElementById("multiplierInput").value) || 80;
+
+    if (rawWin.length !== 2) {
+      if (!silent) alert("ပေါက်ဂဏန်း ၂ လုံးကို မှန်ကန်စွာ ရိုက်ထည့်ပါ (ဥပမာ - 05 သို့မဟုတ် 25)");
+      return;
+    }
+
+    var slot = getActiveSlot();
+    slot.winNum = rawWin;
+    slot.mult = mult;
+
+    for (var i = 0; i < slot.entries.length; i++) {
+      if (!slot.entries[i].lockedWinNum) {
+        slot.entries[i].lockedWinNum = rawWin;
+        slot.entries[i].lockedMult = mult;
+      }
+    }
+
+    saveAndRender();
+  }
+
+  function deleteEntry(id) {
+    var slot = getActiveSlot();
+    var next = [];
+    for (var i = 0; i < slot.entries.length; i++) {
+      if (slot.entries[i].id !== id) next.push(slot.entries[i]);
+    }
+    slot.entries = next;
+    saveAndRender();
+  }
+
+  function clearSlotData() {
+    if (confirm(getSlotLabel() + " စာရင်းအားလုံးကို ဖျက်ပစ်မှာ သေချာပါသလား?")) {
+      storeData[selectedDay][selectedSession] = makeEmptySlot();
+      document.getElementById("winNumInput").value = "";
+      document.getElementById("multiplierInput").value = "80";
+      saveAndRender();
+    }
+  }
+
+  function buildDayReportText(dayKey) {
+    var dk = dayKey || selectedDay;
+    var dayFull = dayNamesFull[dk] || dk;
+    var lines = [];
+
+    lines.push("========================================");
+    lines.push("2D စာရင်းမှတ်တမ်း — " + dayFull + " (၃ ချိန်စာ)");
+    lines.push("ထုတ်ယူသည့်အချိန်: " + new Date().toLocaleString());
+    lines.push("========================================");
+
+    var dayBet = 0;
+    var dayWin = 0;
+
+    for (var s = 0; s < allSessions.length; s++) {
+      var sk = allSessions[s];
+      var sessLabel = sessionNames[sk] || sk;
+      var slot = storeData[dk][sk] || makeEmptySlot();
+      var entries = slot.entries || [];
+
+      var slotBet = 0;
+      var slotWin = 0;
+      for (var i = 0; i < entries.length; i++) {
+        slotBet += Number(entries[i].total) || 0;
+        slotWin += calcEntryLockedPayout(entries[i]);
+      }
+
+      dayBet += slotBet;
+      dayWin += slotWin;
+
+      lines.push("");
+      lines.push("【 အချိန်: " + sessLabel + " 】");
+      lines.push("ပေါက်ဂဏန်း: " + (slot.winNum || "-") + " | ထိုးငွေ: " + slotBet.toLocaleString() + " ကျပ် | ပေါက်ငွေ: " + slotWin.toLocaleString() + " ကျပ်");
+
+      if (entries.length === 0) {
+        lines.push("  စာရင်းမရှိပါ");
+      } else {
+        for (var e = entries.length - 1; e >= 0; e--) {
+          var item = entries[e];
+          var pay = calcEntryLockedPayout(item);
+          var winPart = item.lockedWinNum ? " [ပေါက် " + item.lockedWinNum + ": " + pay.toLocaleString() + " ကျပ်]" : "";
+          lines.push("  • " + item.customer + " | " + item.raw + " (" + item.modeName + ") × " + Number(item.amountPerCombo).toLocaleString() + " = " + Number(item.total).toLocaleString() + " ကျပ်" + winPart);
+        }
+      }
+    }
+
+    lines.push("");
+    lines.push("========================================");
+    lines.push(dayFull + " စုစုပေါင်း ထိုးငွေ: " + dayBet.toLocaleString() + " ကျပ်");
+    lines.push(dayFull + " စုစုပေါင်း ပေါက်ငွေ: " + dayWin.toLocaleString() + " ကျပ်");
+    lines.push("========================================");
+
+    return lines.join("\n");
+  }
+
+  function renderReportPreview() {
+    var area = document.getElementById("reportPreviewArea");
+    if (!area) return;
+    area.value = buildDayReportText(previewDayKey);
+  }
+
+  function triggerTextDownload(text, fileName) {
+    try {
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      alert("Download ခွင့်မရပါက အောက်က စာသားဘောင်ထဲက Copy ခလုတ်ကို နှိပ်ပြီး သိမ်းနိုင်ပါတယ်");
+    }
+  }
+
+  function copyCurrentPreview() {
+    var area = document.getElementById("reportPreviewArea");
+    renderReportPreview();
+    area.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(area.value);
+      } else {
+        document.execCommand("copy");
+      }
+      alert("စာရင်း Copy ကူးပြီးပါပြီ!");
+    } catch (e) {
+      try {
+        document.execCommand("copy");
+        alert("စာရင်း Copy ကူးပြီးပါပြီ!");
+      } catch (e2) {
+        alert("စာသားဘောင်ထဲကို ဖိနှိပ်ပြီး Copy ကူးယူပါ");
+      }
+    }
+  }
+
+  function downloadDayReport(dayKey) {
+    var dk = dayKey || selectedDay;
+    var dayFull = dayNamesFull[dk] || dk;
+    previewDayKey = dk;
+    var text = buildDayReportText(dk);
+    var area = document.getElementById("reportPreviewArea");
+    if (area) area.value = text;
+    triggerTextDownload(text, "2D_" + dayFull + "_3Sessions.txt");
+  }
+
+  function saveStorage() {
+    try {
+      var payload = {
+        Mon: storeData.Mon,
+        Tue: storeData.Tue,
+        Wed: storeData.Wed,
+        Thu: storeData.Thu,
+        Fri: storeData.Fri,
+        _hiddenPeople: hiddenPeople
+      };
+      var str = JSON.stringify(payload);
+      memoryStore = str;
+      if (window.localStorage) window.localStorage.setItem("2d_weekly_all3_v1", str);
+    } catch (e) {}
+  }
+
+  function saveAndRender() {
+    saveStorage();
+    renderAll();
+  }
+
+  function renderAll() {
+    renderWinBox();
+    renderBoard();
+    renderCustomerSummary();
+    renderHistory();
+    refreshPersonDropdownAndButtons();
+    renderReportPreview();
+  }
+
+  function renderBoard() {
+    var slot = getActiveSlot();
+    var entries = slot.entries;
+    var winNum = slot.winNum || "";
+
+    var totals = {};
+    for (var i = 0; i < 100; i++) {
+      var k = i < 10 ? "0" + i : String(i);
+      totals[k] = 0;
+    }
+
+    var grandTotal = 0;
+    for (var e = 0; e < entries.length; e++) {
+      var entry = entries[e];
+      for (var c = 0; c < entry.combos.length; c++) {
+        var num = entry.combos[c];
+        if (totals.hasOwnProperty(num)) {
+          totals[num] += entry.amountPerCombo;
+          grandTotal += entry.amountPerCombo;
+        }
+      }
+    }
+
+    document.getElementById("grandTotal").textContent = grandTotal.toLocaleString();
+
+    var grid = document.getElementById("boardGrid");
+    var html = "";
+    for (var j = 0; j < 100; j++) {
+      var key = j < 10 ? "0" + j : String(j);
+      var val = totals[key];
+      var cls = "cell";
+      if (key === winNum) cls += " win-cell";
+      else if (val >= 50000) cls += " high-amt";
+      else if (val > 0) cls += " has-amt";
+      html += '<div class="' + cls + '"><div class="cell-num">' + key + '</div><div class="cell-amt">' + (val > 0 ? val.toLocaleString() : "-") + '</div></div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderCustomerSummary() {
+    var slot = getActiveSlot();
+    var entries = slot.entries;
+    var box = document.getElementById("customerSummaryList");
+
+    if (entries.length === 0) {
+      box.innerHTML = '<div style="font-size:13px; color:#6b7280;">စာရင်းမရှိသေးပါ</div>';
+      return;
+    }
+
+    var map = {};
+    var order = [];
+
+    for (var i = entries.length - 1; i >= 0; i--) {
+      var e = entries[i];
+      if (!map[e.customer]) {
+        map[e.customer] = { totalAmt: 0, totalWin: 0, winNums: [], items: [] };
+        order.push(e.customer);
+      }
+      map[e.customer].totalAmt += e.total;
+
+      var lWin = e.lockedWinNum || "";
+      var lPay = calcEntryLockedPayout(e);
+      map[e.customer].totalWin += lPay;
+
+      if (lWin && map[e.customer].winNums.indexOf(lWin) === -1) {
+        map[e.customer].winNums.push(lWin);
+      }
+
+      map[e.customer].items.push(e.raw + " (" + e.modeName + " × " + e.amountPerCombo.toLocaleString() + ")");
+    }
+
+    var html = "";
+    for (var k = 0; k < order.length; k++) {
+      var name = order[k];
+      var info = map[name];
+      var winText = info.winNums.length > 0
+        ? '<div class="customer-win">ပေါက်ငွေ (' + info.winNums.join(", ") + '): ' + info.totalWin.toLocaleString() + ' ကျပ်</div>'
+        : "";
+
+      html += '<div class="customer-box">' +
+        '<div class="customer-header"><span>' + name + '</span><span style="color:#16a34a;">ထိုးငွေ: ' + info.totalAmt.toLocaleString() + ' ကျပ်</span></div>' +
+        winText +
+        '<div class="customer-detail">' + info.items.join(" , ") + '</div>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderHistory() {
+    var entries = getActiveSlot().entries;
+    var list = document.getElementById("historyList");
+    if (entries.length === 0) {
+      list.innerHTML = '<div style="font-size:13px; color:#6b7280;">စာရင်းမရှိသေးပါ</div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var winTag = e.lockedWinNum ? " | ပေါက်: " + e.lockedWinNum : "";
+      html += '<div class="history-item">' +
+        '<div><b>' + e.customer + '</b> — ' + e.raw + ' (' + e.modeName + ')' + winTag + '<br>' +
+        '<span style="color:#6b7280; font-size:12px;">' + e.combos.length + ' ကွက် × ' + e.amountPerCombo.toLocaleString() + ' = <b>' + e.total.toLocaleString() + ' ကျပ်</b></span></div>' +
+        '<button type="button" class="del-entry" data-del-id="' + e.id + '">✕</button>' +
+      '</div>';
+    }
+    list.innerHTML = html;
+
+    var delBtns = list.querySelectorAll(".del-entry");
+    for (var d = 0; d < delBtns.length; d++) {
+      delBtns[d].onclick = function() {
+        deleteEntry(Number(this.getAttribute("data-del-id")));
+      };
+    }
+  }
+
+  var dayBtnsAll = document.querySelectorAll("#daysBar .day-btn");
+  for (var db = 0; db < dayBtnsAll.length; db++) {
+    dayBtnsAll[db].onclick = function() {
+      setActiveDay(this.getAttribute("data-day"));
+    };
+  }
+
+  var sessBtnsAll = document.querySelectorAll("#sessionsBar .session-btn");
+  for (var sb = 0; sb < sessBtnsAll.length; sb++) {
+    sessBtnsAll[sb].onclick = function() {
+      setActiveSession(this.getAttribute("data-session"));
+    };
+  }
+
+  var modeBtnsAll = document.querySelectorAll("#modesBar .mode-btn");
+  for (var mb = 0; mb < modeBtnsAll.length; mb++) {
+    modeBtnsAll[mb].onclick = function() {
+      setActiveMode(this.getAttribute("data-mode"));
+    };
+  }
+
+  var dlBtnsAll = document.querySelectorAll("#dayDownloadButtons .btn-day-dl");
+  for (var dlb = 0; dlb < dlBtnsAll.length; dlb++) {
+    dlBtnsAll[dlb].onclick = function() {
+      downloadDayReport(this.getAttribute("data-dl-day"));
+    };
+  }
+
+  document.getElementById("personSelect").onchange = function() {
+    selectedPerson = this.value;
+    refreshPersonDropdownAndButtons();
+  };
+
+  document.getElementById("digitsInput").oninput = updatePreview;
+  document.getElementById("amountInput").oninput = updatePreview;
+  document.getElementById("submitBtn").onclick = addEntry;
+  document.getElementById("checkWinBtn").onclick = function() { checkWinners(false); };
+  document.getElementById("clearSlotBtn").onclick = clearSlotData;
+  document.getElementById("copyPreviewBtn").onclick = copyCurrentPreview;
+  document.getElementById("deletePersonBtn").onclick = deleteSelectedPerson;
+
+  updateHeaderAndBars();
+  renderAll();
+})();
+</script>
+</body>
+</html>
